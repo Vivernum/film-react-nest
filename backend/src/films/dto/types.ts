@@ -1,7 +1,7 @@
 import { Schema, Prop, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
 
-@Schema ({ _id: false})
+@Schema({ _id: false })
 export class Schedule {
   @Prop({ type: String, required: true })
   id: string;
@@ -28,7 +28,7 @@ export class Schedule {
 @Schema({
   timestamps: true,
   toJSON: { virtuals: true },
-  toObject: { virtuals: true }
+  toObject: { virtuals: true },
 })
 export class Film {
   @Prop({ required: true, unique: true, index: true })

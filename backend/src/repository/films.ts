@@ -19,7 +19,9 @@ export class Films {
 
   constructor(
     @Inject('CONFIG') private readonly config: AppConfig,
-    @Optional() @InjectModel(Film.name) private readonly model?: Model<FilmDocument>,
+    @Optional()
+    @InjectModel(Film.name)
+    private readonly model?: Model<FilmDocument>,
   ) {}
 
   async findAll(): Promise<CreateFilmDto[]> {
@@ -41,7 +43,9 @@ export class Films {
 
   async save(film: CreateFilmDto): Promise<void> {
     if (this.usesMongo()) {
-      await this.model!.findOneAndUpdate({ id: film.id }, toFilmEntity(film), { upsert: true }).exec();
+      await this.model!.findOneAndUpdate({ id: film.id }, toFilmEntity(film), {
+        upsert: true,
+      }).exec();
       return;
     }
     this.memory.set(film.id, this.copy(film));
@@ -69,7 +73,12 @@ export class Films {
 
     const film = this.memory.get(ticket.film);
     const session = film?.schedule.find((item) => item.id === ticket.session);
-    if (!session || !this.validPlace(session, ticket) || session.taken.includes(place)) return false;
+    if (
+      !session ||
+      !this.validPlace(session, ticket) ||
+      session.taken.includes(place)
+    )
+      return false;
     session.taken.push(place);
     return true;
   }
@@ -83,17 +92,28 @@ export class Films {
       ).exec();
       return;
     }
-    const session = this.memory.get(ticket.film)?.schedule.find((item) => item.id === ticket.session);
-    if (session) session.taken = session.taken.filter((taken) => taken !== place);
+    const session = this.memory
+      .get(ticket.film)
+      ?.schedule.find((item) => item.id === ticket.session);
+    if (session)
+      session.taken = session.taken.filter((taken) => taken !== place);
   }
 
   private usesMongo(): boolean {
-    return ['mongodb', 'mongo'].includes(this.config.database.driver) && !!this.model;
+    return (
+      ['mongodb', 'mongo'].includes(this.config.database.driver) && !!this.model
+    );
   }
 
   private validPlace(session: Schedule, ticket: SeatReservation): boolean {
-    return Number.isInteger(ticket.row) && Number.isInteger(ticket.seat) &&
-      ticket.row >= 1 && ticket.row <= session.rows && ticket.seat >= 1 && ticket.seat <= session.seats;
+    return (
+      Number.isInteger(ticket.row) &&
+      Number.isInteger(ticket.seat) &&
+      ticket.row >= 1 &&
+      ticket.row <= session.rows &&
+      ticket.seat >= 1 &&
+      ticket.seat <= session.seats
+    );
   }
 
   private copy(film: CreateFilmDto): CreateFilmDto {

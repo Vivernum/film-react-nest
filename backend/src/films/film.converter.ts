@@ -12,15 +12,18 @@ export function toFilmDto(film: Film | CreateFilmDto): CreateFilmDto {
     title: film.title,
     about: film.about,
     description: film.description,
-    schedule: film.schedule.map((session) => ({
-      id: session.id,
-      daytime: session.daytime,
-      hall: session.hall,
-      rows: session.rows,
-      seats: session.seats,
-      price: session.price,
-      taken: [...session.taken],
-    } as CreateScheduleDto)),
+    schedule: film.schedule.map(
+      (session) =>
+        ({
+          id: session.id,
+          daytime: session.daytime,
+          hall: session.hall,
+          rows: session.rows,
+          seats: session.seats,
+          price: session.price,
+          taken: [...session.taken],
+        }) as CreateScheduleDto,
+    ),
   };
 }
 
