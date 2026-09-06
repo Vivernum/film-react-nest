@@ -1,21 +1,21 @@
-import { ConfigModule } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 
 export const configProvider = {
-    imports: [ConfigModule.forRoot()],
-    provide: 'CONFIG',
-  useFactory: (): AppConfig => ({
+  provide: 'CONFIG',
+  inject: [ConfigService],
+  useFactory: (configService: ConfigService): AppConfig => ({
     database: {
-      driver: process.env.DATABASE_DRIVER ?? (process.env.MONGODB_URI ? 'mongodb' : 'memory'),
-      url: process.env.MONGODB_URI ?? process.env.DATABASE_URL ?? '',
+      driver: configService.get<string>('DATABASE_DRIVER') ?? 'mongodb',
+      url: configService.getOrThrow<string>('DATABASE_URL'),
     },
   }),
 };
 
 export interface AppConfig {
-    database: AppConfigDatabase
+  database: AppConfigDatabase;
 }
 
 export interface AppConfigDatabase {
-    driver: string
-    url: string
+  driver: string;
+  url: string;
 }
